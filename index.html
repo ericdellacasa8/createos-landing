@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Migrate from Vercel to CreateOS — Privacy-First Deployment</title>
+<meta name="description" content="Vercel's March 2026 privacy policy update has many developers reconsidering. CreateOS offers one-click deployment, no vendor lock-in, and privacy-respecting defaults. Migrate in minutes.">
+<meta name="keywords" content="migrate from Vercel, Vercel alternative, Vercel privacy concerns, Vercel ToS 2026, deploy without lock-in, CreateOS">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+  }
+
+  :root, [data-theme="dark"] {
+    --bg: #0a0a0b;
+    --bg-surface: #111113;
+    --bg-card: #161618;
+    --bg-card-hover: #1c1c1f;
+    --border: rgba(255,255,255,0.07);
+    --border-subtle: rgba(255,255,255,0.04);
+    --border-accent: rgba(255,255,255,0.14);
+    --text-primary: #f0ede8;
+    --text-secondary: #8a8785;
+    --text-muted: #565450;
+    --accent: #c8f5a0;
+    --accent-dark-text: #0a1a00;
+    --accent-dim: rgba(200,245,160,0.08);
+    --accent-border: rgba(200,245,160,0.2);
+    --amber: #f5c842;
+    --amber-dim: rgba(245,200,66,0.08);
+    --amber-border: rgba(245,200,66,0.2);
+    --red-dim: rgba(240,100,80,0.08);
+    --red-border: rgba(240,100,80,0.18);
+    --red-text: #e86b5a;
+    --compare-strip-bg: #111113;
+    --nav-bg: rgba(10,10,11,0.85);
+    --logo-filter: none;
+  }
+
+  [data-theme="light"] {
+    --bg: #f8f7f4;
+    --bg-surface: #f0eeea;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f5f4f1;
+    --border: rgba(0,0,0,0.08);
+    --border-subtle: rgba(0,0,0,0.04);
+    --border-accent: rgba(0,0,0,0.15);
+    --text-primary: #1a1917;
+    --text-secondary: #6b6865;
+    --text-muted: #a8a5a2;
+    --accent: #3a7d1e;
+    --accent-dark-text: #ffffff;
+    --accent-dim: rgba(58,125,30,0.07);
+    --accent-border: rgba(58,125,30,0.22);
+    --amber: #a07010;
+    --amber-dim: rgba(160,112,16,0.07);
+    --amber-border: rgba(160,112,16,0.22);
+    --red-dim: rgba(200,60,40,0.06);
+    --red-border: rgba(200,60,40,0.16);
+    --red-text: #c0392b;
+    --compare-strip-bg: #eeece8;
+    --nav-bg: rgba(248,247,244,0.88);
+    --logo-filter: invert(1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    transition: background 0.2s ease, color 0.2s ease;
+    font-family: 'Geist', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--nav-bg);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .nav-logo-img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    filter: var(--logo-filter);
+  }
+  .theme-toggle {
+    background: transparent;
+    border: 1px solid var(--border-accent);
+    color: var(--text-secondary);
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+  }
+  .theme-toggle:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.22); }
+  [data-theme="light"] .theme-toggle:hover { border-color: rgba(0,0,0,0.28); }
+  .nav-cta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border-accent);
+    color: var(--text-secondary);
+    padding: 7px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+  .btn-ghost:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.22); }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-dark-text);
+    border: none;
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: #d4f8ae; }
+
+  /* ── SECTIONS ── */
+  section { padding: 96px 2rem; max-width: 1120px; margin: 0 auto; }
+  section.full-bleed { max-width: none; padding-left: 0; padding-right: 0; }
+
+  /* ── HERO ── */
+  .hero {
+    padding-top: 112px;
+    padding-bottom: 80px;
+    text-align: center;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 400px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(200,245,160,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--amber-dim);
+    border: 1px solid var(--amber-border);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 12px;
+    color: var(--amber);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.02em;
+    margin-bottom: 32px;
+  }
+  .hero-eyebrow-dot {
+    width: 6px; height: 6px;
+    background: var(--amber);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .hero h1 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: clamp(42px, 6vw, 76px);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-sub {
+    font-size: clamp(17px, 2vw, 21px);
+    color: var(--text-secondary);
+    max-width: 560px;
+    margin: 0 auto 40px;
+    line-height: 1.5;
+    font-weight: 300;
+  }
+  .hero-bullets {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 48px;
+  }
+  .hero-bullet {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .hero-bullet-check {
+    width: 16px; height: 16px;
+    background: var(--accent-dim);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .hero-bullet-check svg { width: 8px; height: 8px; }
+  .hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-hero {
+    background: var(--accent);
+    color: var(--accent-dark-text);
+    border: none;
+    padding: 14px 28px;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    letter-spacing: -0.01em;
+  }
+  .btn-hero:hover { background: #d4f8ae; transform: translateY(-1px); }
+  .btn-hero-secondary {
+    background: transparent;
+    border: 1px solid var(--border-accent);
+    color: var(--text-primary);
+    padding: 14px 28px;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    letter-spacing: -0.01em;
+  }
+  .btn-hero-secondary:hover { border-color: rgba(255,255,255,0.3); }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0;
+  }
+
+  /* ── CONTEXT SECTION ── */
+  .context-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: start;
+  }
+  @media (max-width: 768px) { .context-section { grid-template-columns: 1fr; gap: 40px; } }
+  .context-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+  .context-section h2 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: clamp(28px, 3.5vw, 40px);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin-bottom: 20px;
+  }
+  .context-section p {
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .context-section p:last-child { margin-bottom: 0; }
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .timeline-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .timeline-item:last-child { margin-bottom: 0; }
+  .timeline-item.warning {
+    background: var(--red-dim);
+    border-color: var(--red-border);
+  }
+  .timeline-item.warning .tl-label { color: var(--red-text); }
+  .tl-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .tl-text {
+    font-size: 14px;
+    color: var(--text-primary);
+    line-height: 1.5;
+  }
+  .tl-detail {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* ── VALUE PROP ── */
+  .vp-header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+  .vp-header h2 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: clamp(32px, 4vw, 50px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  .vp-header p {
+    color: var(--text-secondary);
+    font-size: 17px;
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  @media (max-width: 900px) { .features-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .features-grid { grid-template-columns: 1fr; } }
+  .feature-card {
+    background: var(--bg-card);
+    padding: 28px 24px;
+    transition: background 0.15s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .feature-card:hover { background: var(--bg-card-hover); }
+  .feature-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    font-size: 16px;
+  }
+  .icon-green { background: rgba(200,245,160,0.1); }
+  .icon-blue { background: rgba(100,160,240,0.1); }
+  .icon-amber { background: rgba(245,200,66,0.1); }
+  .icon-purple { background: rgba(160,130,240,0.1); }
+  .icon-coral { background: rgba(240,130,100,0.1); }
+  .icon-teal { background: rgba(100,220,180,0.1); }
+  .feature-card h3 {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+  }
+  .feature-card p {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .feature-badge {
+    margin-top: auto;
+    display: inline-flex;
+    margin-top: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-border);
+  }
+
+  /* ── COMPARE STRIP ── */
+  .compare-strip {
+    background: var(--compare-strip-bg);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 72px 2rem;
+  }
+  .compare-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  .compare-inner h2 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: clamp(28px, 3.5vw, 42px);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .compare-table th {
+    padding: 12px 20px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-table th:not(:first-child) { text-align: center; }
+  .compare-table td {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+  .compare-table td:first-child {
+    color: var(--text-primary);
+    font-size: 13.5px;
+  }
+  .compare-table td:not(:first-child) { text-align: center; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table thead th:last-child {
+    color: var(--accent);
+    background: rgba(200,245,160,0.04);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  }
+  .compare-table tbody td:last-child {
+    background: rgba(200,245,160,0.03);
+  }
+  .check { color: var(--text-primary); font-size: 14px; font-weight: 400; }
+  .cross { color: var(--text-secondary); font-size: 14px; }
+  .partial { color: var(--text-secondary); font-size: 13px; }
+
+  /* ── MIGRATION ── */
+  .migration-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 80px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { .migration-grid { grid-template-columns: 1fr; gap: 48px; } }
+  .migration-grid h2 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    margin-bottom: 18px;
+  }
+  .migration-grid p {
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+  .social-proof {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .sp-avatars {
+    display: flex;
+  }
+  .sp-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    background: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    margin-right: -8px;
+  }
+  .sp-avatar:nth-child(1) { background: #2a3d1a; color: #8dc85e; }
+  .sp-avatar:nth-child(2) { background: #1a2a3d; color: #5e8dc8; }
+  .sp-avatar:nth-child(3) { background: #3d2a1a; color: #c88d5e; }
+  .sp-avatar:nth-child(4) { background: #2a1a3d; color: #8d5ec8; }
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: all 0.15s ease;
+    cursor: default;
+    margin-bottom: 8px;
+  }
+  .step:last-child { margin-bottom: 0; }
+  .step:hover { background: var(--bg-card-hover); border-color: var(--border-accent); }
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-content h4 {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .step-content p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 0;
+  }
+  .step-time {
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    padding-top: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .time-total {
+    margin-top: 16px;
+    padding: 12px 18px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .time-total strong {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  /* ── CTA ── */
+  .cta-section {
+    text-align: center;
+    position: relative;
+    padding-top: 80px;
+    padding-bottom: 80px;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 400px;
+    background: radial-gradient(ellipse at 50% 100%, rgba(200,245,160,0.05) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .cta-section h2 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  .cta-section h2 em { font-style: italic; color: var(--accent); }
+  .cta-section p {
+    color: var(--text-secondary);
+    font-size: 17px;
+    max-width: 480px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+  .cta-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .trust-pills {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .trust-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .trust-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.6; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 2rem;
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .footer-left {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .footer-links {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .footer-links a {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.1s ease;
+  }
+  .footer-links a:hover { color: var(--text-secondary); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero > * { animation: fadeUp 0.6s ease both; }
+  .hero .hero-eyebrow { animation-delay: 0.05s; }
+  .hero h1 { animation-delay: 0.12s; }
+  .hero .hero-sub { animation-delay: 0.18s; }
+  .hero .hero-bullets { animation-delay: 0.24s; }
+  .hero .hero-actions { animation-delay: 0.3s; }
+
+  @media (max-width: 640px) {
+    nav { padding: 0 1.2rem; }
+    .nav-cta .btn-ghost { display: none; }
+    section { padding: 64px 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a class="nav-logo" href="https://createos.nodeops.network">
+    <img src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAB2ALMDASIAAhEBAxEB/8QAHQABAQEAAgMBAQAAAAAAAAAAAAgJBgcBBAUDAv/EAD8QAAEDAgIECQoDCQEAAAAAAAABAgMEBgURBwgSGCExNkFWdZOz0wkTN1FVhJGVtNIiUmEVIyQyQmSBobHC/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AKY0RaOLb0b2jQ4JgmG0sU8UDG1dY2NPO1UuSbUj3ca5rmqJxInAmSJkczAAAAAAAAAAAAAAAAAA6y1jtHNuX7oyxuPE8OplxKkoZaigrvNp56CVjFc3J/HsqqIjm8Sp+uSploa/33yIx7q2o7pxkAAAAAAAAAAAAGzAAAAAAAAAAAAAAAAAAA+NffIjHurajunGQBr/AH3yIx7q2o7pxkAAAAAAAAAAAAGzAAAAAAAAAAAAAAAAAAA+NffIjHurajunGQBsPdFHNiFtYph9Pks1TRzQx5rkm05ion+1Mfq2mqKKsno6yCSCpgkdFNFI1Wuje1cnNVF4lRUVMgPxAAAAAAAAAAGzAAAAAAAAAB1brGaZsI0O2zTVtTROxPFcQe6OgoWypHt7OW29zslya3abxIqqqonrVA7SBBztdq/dpdm07aRM+BF8+v8A7PG+1f3RO2fhP4gF5Ag3fav7onbPwn8Qb7V/dE7Z+E/iAXkCDd9q/uids/CfxDn2hfXEpbgueDA7/wAHocDiqnbEOJU0zvMxvVfwtka/NWtX8+1ki8aZZqgVoTfrXauNHpBgqbvs+GOlu2Nm1NAioyLEkROJ3M2XLidxLlk7mclHsc17EexyOa5M0VFzRUPIGN2IUdXh1fPQV9NNS1dPI6KaGVitfG9q5K1yLwoqLzH4GqekLQjouv7Flxe57Up6rEXIiPqoZ5YJJMkyTbWNzdrgRE/FnwIcY3VdB3RGb5rVeIBmmDSzdV0HdEZvmtV4g3VdB3RGb5rVeIBmmDSzdV0HdEZvmtV4h6mLapmhWsw+ampcCr8Nme3JlTT4lM58a+tEkc5q/wCUUDN4HNNKujvGbC0hYxaU6OrXYfMjWVEbMkljc1HsdlzKrXNVU4clzTNQBrIAAAAAAAAQ35SlzlvW0WK5dlMOmVEz4EVZEz/4nwLkIa8pRy3tLq2bvQJMAAAAAAABV+prrC4hg+LYXo2vCodV4RVSMpcKrHrm+jkcuTInLzxKqoifkzT+n+W6TIGw1VL5wBUXJUxOm71pr8AAAAAAAABDWtH6dri91+liA1o/TtcXuv0sQAuUAAAAAAAAhrylHLe0urZu9LlIa8pRy3tLq2bvQJMAAAAAAAB9qxOXGA9ZU/etNfjIGxOXGA9ZU/etNfgAAAAAAAAIa1o/TtcXuv0sQGtH6dri91+liAFygAAAAAAAENeUo5b2l1bN3pcpDXlKOW9pdWzd6BJgAAAAAAAPtWJy4wHrKn71pr8ZAWKqJe+Aqq5ImJU/etNfwAAAAAAAAIa1o/TtcXuv0sQP51pZI26d7jR0jUX+F4FX+1iAHP8AQPrWYVitq0uEXZg2KrjdBCyKWppGxyRVLUTJJF2ntVr1yXNMlTPhReHJOyd4Wy/ZlwdhD4oADeFsv2ZcHYQ+KN4Wy/ZlwdhD4oADeFsv2ZcHYQ+KN4Wy/ZlwdhD4oAHr4jrH2RQ0E9ZJhVxOZDGr3I2nhzVETPg/ekMaxelet0u39+35aNaCgpoEpaCkV+0scaKqqrl4lc5VVVy/ROHLMADrUAAAAAAAHljnMej2OVrmrmiouSopY2jrXUSitynob3tirr8SgYjHVtDMxEqMky2nMdlsuXnyXJV5k4gAOS77ll9Dbg7SH7hvuWX0NuDtIfuAAb7ll9Dbg7SH7hvuWX0NuDtIfuAAb7ll9Dbg7SH7j1MY13rebh0q4PY+KS1uWUTaqpjjiRfW5W7S5J6kTh9acYAEc35dGLXpeGJ3TjkrZMQxGdZpVYmTW8CI1rU5mtaiNTj4ETjAAH//2Q==" alt="CreateOS" class="nav-logo-img">
+    CreateOS
+  </a>
+  <div class="nav-cta">
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><svg id="iconSun" width="15" height="15" viewBox="0 0 15 15" fill="none" style="display:none"><circle cx="7.5" cy="7.5" r="2.8" stroke="currentColor" stroke-width="1.4"/><path d="M7.5 1.5V2.5M7.5 12.5V13.5M1.5 7.5H2.5M12.5 7.5H13.5M3.4 3.4L4.1 4.1M10.9 10.9L11.6 11.6M3.4 11.6L4.1 10.9M10.9 4.1L11.6 3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><svg id="iconMoon" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M12.5 9.5A6 6 0 1 1 5.5 2.5a4.5 4.5 0 0 0 7 7z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+    <a class="btn-ghost" href="https://createos.nodeops.network/pricing">Pricing</a>
+    <a class="btn-primary" href="https://createos.nodeops.network/deploy">Start Free</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-eyebrow">
+    <div class="hero-eyebrow-dot"></div>
+    Vercel ToS update · effective March 31, 2026
+  </div>
+
+  <h1>Thinking of<br>leaving <em>Vercel?</em></h1>
+
+  <p class="hero-sub">Deploy your app without lock-in, pricing surprises, or policy risk. Full-stack deployment that works the way you expect it to.</p>
+
+  <div class="hero-bullets">
+    <div class="hero-bullet">
+      <div class="hero-bullet-check">
+        <svg viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.2 5.7L6.5 2.3" stroke="#c8f5a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      Privacy-respecting defaults
+    </div>
+    <div class="hero-bullet">
+      <div class="hero-bullet-check">
+        <svg viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.2 5.7L6.5 2.3" stroke="#c8f5a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      One-click deploy from Git
+    </div>
+    <div class="hero-bullet">
+      <div class="hero-bullet-check">
+        <svg viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.2 5.7L6.5 2.3" stroke="#c8f5a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      No vendor lock-in
+    </div>
+    <div class="hero-bullet">
+      <div class="hero-bullet-check">
+        <svg viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.2 5.7L6.5 2.3" stroke="#c8f5a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      Free tier · no credit card
+    </div>
+  </div>
+
+  <div class="hero-actions">
+    <a class="btn-hero" href="https://createos.nodeops.network/deploy">Deploy on CreateOS</a>
+    <a class="btn-hero-secondary" href="#migration">See How Migration Works</a>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ── CONTEXT ── -->
+<section>
+  <div class="context-section">
+    <div>
+      <div class="context-label">What's happening</div>
+      <h2>The Vercel policy update, explained plainly</h2>
+      <p>On March 17, 2026, Vercel updated their Terms of Service and Privacy Policy to support new "agentic" AI features. The changes introduce optional AI model training using user code, agent chat logs, and telemetry data.</p>
+      <p>The default settings depend on which plan you're on: Hobby and Trial Pro users are opted <em>in</em> by default to having their code and data used for AI model training — and potentially shared with third-party model providers. Paid Pro and Enterprise users are opted out by default.</p>
+      <p>Vercel has made an opt-out available via Team Settings → Data Preferences, but the window to act before any initial data use closes at March 31, 2026, 11:59:59 PST.</p>
+    </div>
+    <div>
+      <div class="context-label">Key dates &amp; details</div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="tl-label">March 17, 2026</div>
+          <div class="tl-text">Vercel announces updated ToS and Privacy Policy</div>
+          <div class="tl-detail">Changes support new agentic AI features across the platform</div>
+        </div>
+        <div class="timeline-item warning">
+          <div class="tl-label">⚠ Deadline — March 31, 2026</div>
+          <div class="tl-text">Opt-out window closes at 11:59:59 PST</div>
+          <div class="tl-detail">After this date, initial data use may occur for opted-in accounts</div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-label">Who is opted in by default</div>
+          <div class="tl-text">Hobby (free) and Trial Pro plans</div>
+          <div class="tl-detail">Code, agent chats, and telemetry data eligible for AI model training</div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-label">Who is opted out by default</div>
+          <div class="tl-text">Pro (paid) and Enterprise plans</div>
+          <div class="tl-detail">No action required for paid users who want to remain opted out</div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-label">How to opt out</div>
+          <div class="tl-text">Team Settings → Data Preferences</div>
+          <div class="tl-detail">Must be done before the March 31 deadline to prevent initial use</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<hr class="section-divider">
+
+<!-- ── MIGRATION ── -->
+<section id="migration">
+  <div class="migration-grid">
+    <div>
+      <div class="context-label">Migration guide</div>
+      <h2>Deploy on CreateOS in minutes</h2>
+      <p>Sign in at <a href="https://createos.nodeops.network" style="color: var(--accent); text-decoration: none;">createos.nodeops.network</a> and follow these steps to get your app live. No rewrites needed for most projects — CreateOS detects your framework and builds it for you.</p>
+      <div class="social-proof">
+        <div class="sp-avatars">
+          <div class="sp-avatar">AM</div>
+          <div class="sp-avatar">JK</div>
+          <div class="sp-avatar">SR</div>
+          <div class="sp-avatar">PL</div>
+        </div>
+        <span>Developers already deploying on CreateOS for better control and peace of mind.</span>
+      </div>
+    </div>
+    <div>
+      <div class="steps-list">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <h4>Open Deploy from the left panel</h4>
+            <p>Click <strong style="color: var(--text-primary); font-weight: 500;">Deploy</strong> in the left-hand navigation after signing in.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <h4>Connect or browse your GitHub repositories</h4>
+            <p>Click <strong style="color: var(--text-primary); font-weight: 500;">Import GitHub Repository</strong> if this is your first time connecting GitHub. If you've already connected it, you'll see <strong style="color: var(--text-primary); font-weight: 500;">Browse Repositories</strong> instead.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <h4>Select your repository and import</h4>
+            <p>Find the repository you want to deploy and click <strong style="color: var(--text-primary); font-weight: 500;">Import</strong>.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <div class="step-content">
+            <h4>Choose Manual or Build with AI</h4>
+            <p>Select <strong style="color: var(--text-primary); font-weight: 500;">Manual</strong> if you have specific install and build commands to configure. Select <strong style="color: var(--text-primary); font-weight: 500;">Build with AI</strong> to let CreateOS automatically detect your framework, commands, and build files — you just choose the branch.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">05</div>
+          <div class="step-content">
+            <h4>Click Deploy</h4>
+            <p>When your configuration is ready, hit <strong style="color: var(--text-primary); font-weight: 500;">Deploy</strong>. Build logs stream in real time so you can follow along.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">06</div>
+          <div class="step-content">
+            <h4>Watch the logs and confirm deployment</h4>
+            <p>After a couple of minutes you'll see a green <strong style="color: var(--accent); font-weight: 500;">Deployed</strong> message with a link to continue to the dashboard.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">07</div>
+          <div class="step-content">
+            <h4>Visit your live application</h4>
+            <p>From the dashboard, open your deployment URL and your app is live — SSL, CDN, and all.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ── VALUE PROP ── -->
+<section>
+  <div class="vp-header">
+    <div class="context-label" style="text-align:center; margin-bottom:16px;">Why CreateOS</div>
+    <h2>Deploy faster and safer</h2>
+    <p>A unified execution environment built for builders who want control over their stack — and their data.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon icon-green">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="5" y="8" width="8" height="6" rx="1.5" stroke="#c8f5a0" stroke-width="1.6"/><path d="M6.5 8V6a2.5 2.5 0 0 1 5 0v2" stroke="#c8f5a0" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+      <h3>Privacy-first defaults</h3>
+      <p>Your code is never used to train AI models without your explicit action. No background data sharing, no opt-in buried in settings — your projects belong to you by default.</p>
+      <span class="feature-badge">No default data training</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon icon-blue">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 13V5M5.5 8.5L9 5l3.5 3.5" stroke="#64a0f0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14h12" stroke="#64a0f0" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+      <h3>Zero-friction deployment</h3>
+      <p>Deploy from GitHub, a Docker image, a file upload, or a template. Use manual configuration for full control, or let Build with AI detect your framework and set up the pipeline automatically.</p>
+      <span class="feature-badge">GitHub · Docker · Upload · Templates</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon icon-amber">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><ellipse cx="9" cy="5.5" rx="5" ry="2" stroke="#f5c842" stroke-width="1.6"/><path d="M4 5.5v7c0 1.1 2.24 2 5 2s5-.9 5-2v-7" stroke="#f5c842" stroke-width="1.6"/><path d="M4 9c0 1.1 2.24 2 5 2s5-.9 5-2" stroke="#f5c842" stroke-width="1.6"/></svg>
+      </div>
+      <h3>Integrated managed databases</h3>
+      <p>Provision PostgreSQL, MySQL, Apache Kafka, or Valkey with one click, from the same dashboard you deploy from. No separate database console, no credential juggling between services.</p>
+      <span class="feature-badge">PostgreSQL · MySQL · Kafka · Valkey</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon icon-purple">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 5h12M3 9h12M3 13h12" stroke="#a082f0" stroke-width="1.6" stroke-linecap="round"/><circle cx="7" cy="5" r="1.8" fill="#a082f0"/><circle cx="11" cy="9" r="1.8" fill="#a082f0"/><circle cx="6" cy="13" r="1.8" fill="#a082f0"/></svg>
+      </div>
+      <h3>Full operational control</h3>
+      <p>After deployment, a centralised dashboard gives you real-time logs, analytics, alerts, environment management, compute scaling, security scanning, and custom domains.</p>
+      <span class="feature-badge">Logs · Analytics · Alerts · Scaling</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon icon-teal">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 3h5.5l6.5 6.5-5.5 5.5L3 8.5V3z" stroke="#64dcb4" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.5" cy="6.5" r="1.2" fill="#64dcb4"/></svg>
+      </div>
+      <h3>Predictable pricing</h3>
+      <p>Free forever with one project, no credit card required. Plus at $49/month (5 projects, Kafka and Valkey included) and Pro at $149/month (20 projects, 100 GB storage).</p>
+      <span class="feature-badge">No hidden fees</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon icon-coral">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="2" fill="#f08264"/><circle cx="3.5" cy="4" r="1.5" stroke="#f08264" stroke-width="1.4"/><circle cx="14.5" cy="4" r="1.5" stroke="#f08264" stroke-width="1.4"/><circle cx="3.5" cy="14" r="1.5" stroke="#f08264" stroke-width="1.4"/><circle cx="14.5" cy="14" r="1.5" stroke="#f08264" stroke-width="1.4"/><path d="M5 4.5L7.5 8M10.5 8L13 4.5M5 13.5L7.5 10M10.5 10L13 13.5" stroke="#f08264" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+      <h3>Built on NodeOps</h3>
+      <p>CreateOS runs on the NodeOps Network — a verifiable, decentralised compute backbone. Infrastructure complexity is absorbed by the platform, not your team.</p>
+      <span class="feature-badge">Verifiable compute</span>
+    </div>
+  </div>
+</section>
+
+
+
+<hr class="section-divider">
+
+<hr class="section-divider">
+
+<!-- ── COMPARE ── -->
+<div class="compare-strip">
+  <div class="compare-inner">
+    <h2>How CreateOS compares to Vercel</h2>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Feature / Capability</th>
+          <th>Vercel + V0</th>
+          <th>CreateOS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Full stack support (frontend + backend)</td>
+          <td><span class="partial">Frontend-centric; backend needs external services</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>AI-assisted creation</td>
+          <td><span class="partial">V0 UI generation only</span></td>
+          <td><span class="check">✓ NodeOpsGPT + vibe coding</span></td>
+        </tr>
+        <tr>
+          <td>AI-assisted deployment</td>
+          <td><span class="cross">✕</span></td>
+          <td><span class="check">✓ AI packaging &amp; infra inference</span></td>
+        </tr>
+        <tr>
+          <td>Built-in CI/CD pipeline</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓ Default, no config</span></td>
+        </tr>
+        <tr>
+          <td>Automatic containerisation</td>
+          <td><span class="cross">✕</span></td>
+          <td><span class="check">✓ AI-driven</span></td>
+        </tr>
+        <tr>
+          <td>Managed runtime (production-ready)</td>
+          <td><span class="partial">Serverless only, frontend focus</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>Dedicated CPU / GPU compute</td>
+          <td><span class="cross">✕</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>Horizontal &amp; vertical scaling controls</td>
+          <td><span class="partial">Serverless scaling only</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>Long-running services / background jobs</td>
+          <td><span class="partial">Serverless limitations</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>Observability &amp; metrics</td>
+          <td><span class="partial">Deployment logs only</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>Security scanning &amp; compliance</td>
+          <td><span class="cross">✕</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>Deployment rollbacks</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>Multi-environment (dev / staging / prod)</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>Editor &amp; AI integrations</td>
+          <td><span class="partial">Git, IDE</span></td>
+          <td><span class="check">✓ VS Code, Cursor, ChatGPT, Claude, MCP</span></td>
+        </tr>
+        <tr>
+          <td>Web3 &amp; NodeOps native support</td>
+          <td><span class="cross">✕</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>Built-in marketplace / app store</td>
+          <td><span class="cross">✕</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>Monetisation support</td>
+          <td><span class="cross">✕</span></td>
+          <td><span class="check">✓ Marketplace</span></td>
+        </tr>
+        <tr>
+          <td>Framework &amp; language agnostic</td>
+          <td><span class="partial">JS ecosystem focus</span></td>
+          <td><span class="check">✓ JS, TS, Go, Python, Rust, Java, containers</span></td>
+        </tr>
+        <tr>
+          <td>Privacy-first defaults (no AI training on your code)</td>
+          <td><span class="partial">Opted in by default on Hobby/free plans</span></td>
+          <td><span class="check">✓ Always opted out</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="margin-top: 16px; font-size: 12px; color: var(--text-muted); text-align: center;">Based on publicly available information as of March 2026. Source: <a href="https://nodeops.network/createos/compared-to-vercel" style="color: var(--text-muted); text-decoration: underline;">nodeops.network/createos/compared-to-vercel</a>. Always verify current terms directly with each provider.</p>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ── CTA ── -->
+<section class="cta-section">
+  <div class="context-label" style="text-align:center; margin-bottom:16px;">Get started</div>
+  <h2>Ready to deploy<br>without the <em>risk?</em></h2>
+  <p>Start building on CreateOS today. No credit card required. Your first project deploys free and your data stays yours.</p>
+  <div class="cta-actions">
+    <a class="btn-hero" href="https://createos.nodeops.network/deploy">Deploy Your App on CreateOS</a>
+  </div>
+  <div class="trust-pills">
+    <div class="trust-pill"><div class="trust-dot"></div>No credit card to start</div>
+    <div class="trust-pill"><div class="trust-dot"></div>Privacy-respecting by design</div>
+    <div class="trust-pill"><div class="trust-dot"></div>Deploy from GitHub in minutes</div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-left">
+    © 2026 NodeOps · CreateOS is built on the NodeOps Network
+  </div>
+  <div class="footer-links">
+    <a href="https://createos.nodeops.network/pricing">Pricing</a>
+    <a href="https://nodeops.network/">NodeOps</a>
+    <a href="https://nodeops.network/createos/docs">Docs</a>
+    <a href="https://createos.nodeops.network">Dashboard</a>
+  </div>
+</footer>
+
+
+<script>
+(function() {
+  var html = document.documentElement;
+  var toggle = document.getElementById('themeToggle');
+  var iconSun = document.getElementById('iconSun');
+  var iconMoon = document.getElementById('iconMoon');
+  var stored = localStorage.getItem('cos-theme') || 'dark';
+  
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    localStorage.setItem('cos-theme', t);
+    if (t === 'light') {
+      iconSun.style.display = 'block';
+      iconMoon.style.display = 'none';
+    } else {
+      iconSun.style.display = 'none';
+      iconMoon.style.display = 'block';
+    }
+  }
+  
+  applyTheme(stored);
+  
+  toggle.addEventListener('click', function() {
+    var current = html.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  });
+})();
+</script>
+</body>
+</html>
